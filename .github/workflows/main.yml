@@ -92,3 +92,22 @@ jobs:
         tag_name: v${{ env.RELEASE_NAME }}
         files: |
           ${{ env.RELEASE_ZIP }}
+
+    - name: Delete releases older than 1 year
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        CUTOFF_DATE=$(date -u -d '1 year ago' +%s)
+        
+        gh release list --limit 1000 --json tagName,publishedAt --jq '.[]' | while read -r RELEASE; do
+          TAG=$(echo "$RELEASE" | jq -r '.tagName')
+          PUBLISHED_AT=$(echo "$RELEASE" | jq -r '.publishedAt')
+          
+          # Skip releases without a publication date
+          [ "$PUBLISHED_AT" = "null" ] && continue
+          RELEASE_DATE=$(date -u -d "$PUBLISHED_AT" +%s)
+          if [ "$RELEASE_DATE" -lt "$CUTOFF_DATE" ]; then
+            echo "Deleting old release: $TAG ($PUBLISHED_AT)"
+            #gh release delete "$TAG" --cleanup-tag --yes
+          fi
+        done
