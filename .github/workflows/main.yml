@@ -1,7 +1,7 @@
 name: Compile DTS to DTB
 
 on: 
-  workflow_dispatch:
+  #workflow_dispatch:
   schedule:
    - cron:  '10 5 * * *'
 
@@ -108,6 +108,6 @@ jobs:
           RELEASE_DATE=$(date -u -d "$PUBLISHED_AT" +%s)
           if [ "$RELEASE_DATE" -lt "$CUTOFF_DATE" ]; then
             echo "Deleting old release: $TAG ($PUBLISHED_AT)"
-            #gh release delete "$TAG" --repo "$GH_REPO" --cleanup-tag --yes
+            gh release delete "$TAG" --repo "$GH_REPO" --cleanup-tag --yes
           fi
         done
